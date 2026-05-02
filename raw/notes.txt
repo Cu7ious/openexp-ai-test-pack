@@ -1,0 +1,70 @@
+INTERVIEW ARC — Senior SWE Contract, 2024
+Company: big_tech_hardware_company
+Role: Senior Software Engineer (Contract, via agency)
+Outcome: closed_lost — rejected after repeat system design round
+Duration: ~21 days (3 weeks)
+
+=== TIMELINE ===
+
+Day 0: Recruiter reached out via LinkedIn. Inbound. No prior relationship.
+       Role: Senior SWE, contract, through staffing agency.
+       Discussed: role overview, rough timeline, availability.
+
+Day 3-4 (est): Screening round.
+       Format: Technical, simple JS task.
+       Passed confidently. No issues.
+
+Day 10 (est): System design round #1 (R3).
+       Task: Design a system that handles delayed results from compute-intensive cloud tasks
+             (e.g., ML inference, audio processing, transcription with timestamps,
+             semantic segmentation, vector indexing).
+       What I did: Talked through startup experience building systems end-to-end.
+                   Mentioned they had a similar internal use case.
+                   Proposed Redis + MongoDB (tools I knew best).
+                   Did not cover: message queues (Kafka/RabbitMQ/SQS), worker separation,
+                   WebSocket for real-time status, scalability/bottlenecks in depth.
+       Feeling: Not fully confident on backend depth, especially queues.
+       No preparation for this round type beforehand.
+
+Day 14 (est): System design round #2 (R4) — REPEAT, unannounced.
+       Company asked for a second system design. Reason: likely still uncertain about depth.
+       Same task as R3.
+       This time: More probing — architecture components, bottlenecks, scalability.
+       What I proposed again: Redis (cache/pub-sub), MongoDB (result storage).
+       What I missed / tripped on:
+         - No mention of dedicated task queue (RabbitMQ, Kafka, SQS)
+         - No separate worker service for heavy computation
+         - No WebSocket or SSE for real-time status updates
+         - Weak on horizontal scaling of workers
+         - Weak on queue backpressure and failure handling
+       Root cause: Much stronger on frontend (React) than backend infrastructure.
+                   Proposed tools I knew, not tools that fit the problem.
+                   Lack of confidence was visible to interviewers.
+       No preparation between R3 and R4 — did not know R4 was coming.
+
+Day 16-17 (est): Waiting for result.
+Day 17-18 (est): Rejection received. No feedback provided.
+
+=== WHAT A CORRECT SOLUTION LOOKS LIKE ===
+(reconstructed post-mortem)
+
+React frontend
+→ Rust API (Axum) with LLM orchestration
+→ RabbitMQ queue (decouples API from workers)
+→ Rust worker service (handles heavy compute: download, transcribe, segment, embed)
+→ PostgreSQL + pgvector (stores results + semantic search)
+→ Redis (cache + pub/sub for status)
+→ WebSocket (real-time status to frontend)
+→ Email notifications via Resend
+
+Key concepts interviewer probed:
+- Queue choice and rationale
+- Scalability of worker tier
+- Bottlenecks (queue depth, worker saturation, DB write throughput)
+- Real-time status delivery mechanism
+
+=== ROOT CAUSE ===
+Frontend-dominant background. System design gaps specifically around:
+async task queues, worker architecture, real-time status patterns.
+Compensated with familiar tools (Redis, Mongo) without fitting them to the problem.
+No preparation between rounds because repeat round was a surprise.

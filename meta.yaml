@@ -1,0 +1,35 @@
+```yaml
+# Pack metadata — facts only, no interpretation.
+# Author labels (applies_when, summary, grade reason) intentionally absent.
+# The reader's Claude reads `trajectory.anonymized.yaml` and derives match
+# on the fly from the user's situation.
+
+pack:
+  id: 7f3a1c2e-84b9-4d56-ae07-c19f0e83b254
+  author: cu7ious
+  license: MIT
+  created_at: 2026-05-02T00:00:00Z
+  schema_version: 3
+
+  outcome:
+    label: closed_lost
+    closed_at: day_+17
+
+  duration_days: 18
+  step_count: 6
+
+  category_tokens:
+    - async_queue
+    - candidate
+    - chat
+    - document
+    - email
+    - enterprise_tech
+    - interviewer
+    - meeting
+    - recruiter
+    - staffing_agency
+
+  source_pipeline:
+    - prompts/anonymize.md
+```

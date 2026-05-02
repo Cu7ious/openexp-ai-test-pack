@@ -1,0 +1,109 @@
+```yaml
+trajectory:
+  experience_type: acquisition
+  domain: interview_process
+  outcome: closed_lost
+  duration_days: 21
+  steps:
+    - relative_day: 0
+      kind: message
+      channel: chat
+      actors:
+        - role: recruiter
+          seniority: mid
+        - role: candidate
+          seniority: senior
+      content: >
+        Inbound outreach via professional networking platform. No prior relationship.
+        Role: senior software engineer, contract, through <staffing_agency> representing
+        <enterprise_tech>. Topics: role overview, rough timeline, candidate availability.
+
+    - relative_day: 3
+      kind: action
+      channel: meeting
+      actors:
+        - role: interviewer
+          seniority: mid
+        - role: candidate
+          seniority: senior
+      content: >
+        Technical screening round. Format: live coding task in JavaScript.
+        Candidate passed confidently. No issues surfaced.
+
+    - relative_day: 10
+      kind: action
+      channel: meeting
+      actors:
+        - role: interviewer
+          seniority: senior
+        - role: candidate
+          seniority: senior
+      content: >
+        System design round (R3). Task: design a system that handles delayed results from
+        compute-intensive cloud tasks (e.g., ML inference, audio processing, transcription
+        with timestamps, semantic segmentation, vector indexing).
+        Candidate drew on startup experience building full-stack systems end-to-end.
+        Noted <enterprise_tech> had a comparable internal use case, used it to frame approach.
+        Proposed Redis (cache/pub-sub) + MongoDB (result storage) — tools candidate knew best.
+        Did not cover: dedicated task queue (Kafka/RabbitMQ/SQS), separate worker service,
+        WebSocket for real-time status delivery, scalability bottlenecks in depth.
+        Candidate self-assessment post-round: not fully confident on backend infrastructure
+        depth, especially async queue systems. No targeted preparation for this round format.
+
+    - relative_day: 14
+      kind: action
+      channel: meeting
+      actors:
+        - role: interviewer
+          seniority: senior
+        - role: candidate
+          seniority: senior
+      content: >
+        System design round repeated (R4) — unannounced. Inferred reason: interviewers
+        still uncertain about candidate's backend depth after R3.
+        Same task as R3. Probing more aggressive: architecture components, bottlenecks,
+        horizontal scalability.
+        Candidate proposed same stack: Redis (cache/pub-sub), MongoDB (result storage).
+        Gaps surfaced under probing:
+        - No dedicated task queue (RabbitMQ, Kafka, SQS) — queue layer absent from design
+        - No separate worker service for heavy computation
+        - No WebSocket or SSE for real-time status delivery to client
+        - Weak on horizontal scaling of worker tier
+        - Weak on queue backpressure and failure handling
+        Candidate proposed tools they knew rather than tools that fit the problem.
+        Frontend-dominant background (React) left backend infrastructure gaps.
+        Lack of confidence visible to interviewers during probing.
+        No preparation occurred between R3 and R4 — repeat round was a surprise.
+
+    - relative_day: 17
+      kind: message
+      channel: email
+      actors:
+        - role: recruiter
+          seniority: mid
+        - role: candidate
+          seniority: senior
+      content: >
+        Rejection received via <staffing_agency>. No feedback provided.
+
+    - relative_day: 18
+      kind: observation
+      channel: document
+      actors:
+        - role: candidate
+          seniority: senior
+      content: >
+        Post-mortem: candidate reconstructed correct solution architecture.
+        Expected design: React frontend → Rust/Axum API with LLM orchestration →
+        RabbitMQ (decouples API from workers) → Rust worker service (download, transcribe,
+        segment, embed) → PostgreSQL + pgvector (result storage + semantic search) →
+        Redis (cache + pub/sub for status) → WebSocket (real-time status to frontend) →
+        transactional email notifications.
+        Key concepts interviewers probed: queue choice and rationale, worker tier scalability,
+        bottlenecks (queue depth, worker saturation, DB write throughput), real-time status
+        delivery mechanism.
+        Root cause: frontend-dominant background. System design gaps specifically around
+        async task queues, worker service architecture, real-time status patterns.
+        Compensated with familiar tools (Redis, Mongo) without fitting them to the problem.
+        No preparation between rounds because repeat round was not anticipated.
+```
